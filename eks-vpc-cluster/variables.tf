@@ -61,5 +61,17 @@ variable "public_subnets" {
 variable "node_instance_types" {
   description = "Instance types for EKS managed node groups."
   type        = list(string)
-  default     = ["t3.micro"]
+  default     = ["t3.medium"]
+}
+
+variable "argocd_namespace" {
+  description = "Namespace where ArgoCD will be installed."
+  type        = string
+  default     = "infra-tools"
+}
+
+variable "argocd_chart_version" {
+  description = "Version of the ArgoCD Helm chart."
+  type        = string
+  default     = "9.5.17"
 }

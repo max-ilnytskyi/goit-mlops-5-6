@@ -31,3 +31,44 @@ module "eks" {
 
   use_remote_state = false
 }
+
+data "aws_eks_cluster" "current" {
+  name = module.eks.cluster_name
+
+  depends_on = [
+    module.eks
+  ]
+}
+
+data "aws_eks_cluster_auth" "current" {
+  name = module.eks.cluster_name
+
+  depends_on = [
+    module.eks
+  ]
+}
+
+provider "kubernetes" {
+  host                   = data.aws_eks_cluster.current.endpoint
+  cluster_ca_certificate = base64decode(data.aws_eks_cluster.current.certificate_authority[0].data)
+  token                  = data.aws_eks_cluster_auth.current.token
+}
+
+provider "helm" {
+  kubernetes {
+    host                   = data.aws_eks_cluster.current.endpoint
+    cluster_ca_certificate = base64decode(data.aws_eks_cluster.current.certificate_authority[0].data)
+    token                  = data.aws_eks_cluster_auth.current.token
+  }
+}
+
+module "argocd" {
+  source = "./argocd"
+
+  namespace     = var.argocd_namespace
+  chart_version = var.argocd_chart_version
+
+  depends_on = [
+    module.eks
+  ]
+}
